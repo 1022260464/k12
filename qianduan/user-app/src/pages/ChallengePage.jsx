@@ -20,41 +20,12 @@ import { EXPERIENCE } from "../experience/experience.js";
 import {
   challengePointsForRow,
   challengePointsTotal,
-  filterPointsByStage,
   starsForPercent,
 } from "../utils/lessonWhy.js";
+import { buildChallengeWorlds } from "../utils/challengeWorlds.js";
 
 const QUIZ_MIME = "application/vnd.k12.quiz.v1+json";
-const MAX_WORLDS = 4;
-const LEVELS_PER_WORLD = 4;
 const FOCUS_KEY = "k12-challenge-focus";
-// 关卡只放「小智能现场出题并当场判分」的知识点，与后端审定目录一致
-// （k12-agent-runtime teaching_assistant/topics.py 的 TOPICS，共 20 个）。
-// 目录外的知识点走动态讲解、出不了可判分的小测，不能做成关卡。
-export const PLAYABLE_CODES = Object.freeze(new Set([
-  "computer_vision.object_detection",
-  "computing.algorithm_basics",
-  "computing.loop_basics",
-  "data_literacy.privacy_basics",
-  "data_literacy.what_is_data",
-  "generative_ai.agents_basics",
-  "generative_ai.copyright_originality",
-  "generative_ai.hallucination",
-  "generative_ai.prompt_basics",
-  "generative_ai.rag_basics",
-  "generative_ai.responsible_use",
-  "machine_learning.classification_regression",
-  "machine_learning.data_bias",
-  "machine_learning.embedding_intro",
-  "machine_learning.features_labels",
-  "machine_learning.image_classification",
-  "machine_learning.neural_network_basics",
-  "machine_learning.overfitting",
-  "machine_learning.supervised_learning",
-  "machine_learning.train_test_split",
-]));
-// 小学低年级主打猫课：图像分类有专用低龄题库，虽标注初中起步也放进闯关地图。
-const LOWER_PRIMARY_EXTRA = Object.freeze(new Set(["machine_learning.image_classification"]));
 
 /** 课堂/画像条跳闯关前调用：把知识点码交给闯关页，进页自动打开那一关。 */
 export function requestChallengeFocus(code) {
@@ -79,7 +50,6 @@ export function ChallengePage({
   schoolStage,
 }) {
   const primary = experience === EXPERIENCE.PRIMARY;
-  const agentCode = primary ? "lower-primary-tutor" : "teaching-assistant";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(Boolean(session));
   const [loadError, setLoadError] = useState("");
@@ -118,6 +88,9 @@ export function ChallengePage({
   }, [session]);
 
   const stage = data?.profile?.schoolStage || schoolStage || null;
+  // 低年级保留引导式小智；高年级以上改用能按 upper_primary 出题的通用教学 Agent。
+  const agentCode = stage === "PRIMARY_LOWER" ? "lower-primary-tutor" : "teaching-assistant";
+  const guidedPrimary = agentCode === "lower-primary-tutor";
   const masteryByCode = useMemo(() => {
     const map = new Map();
     (data?.mastery || []).forEach((row) => {
@@ -125,7 +98,10 @@ export function ChallengePage({
     });
     return map;
   }, [data]);
-  const worlds = useMemo(() => buildWorlds(data?.graph, stage, masteryByCode), [data, stage, masteryByCode]);
+  const worlds = useMemo(
+    () => buildChallengeWorlds(data?.graph, stage, masteryByCode),
+    [data, stage, masteryByCode],
+  );
   const flatLevels = useMemo(() => worlds.flatMap((world) => world.levels), [worlds]);
 
   const totalPoints = challengePointsTotal(data?.mastery || []);
@@ -163,9 +139,9 @@ export function ChallengePage({
     setGenerating(true);
     try {
       const run = await agentsApi.run(agentCode, {
-        inputText: primary
-          ? `我要闯「${level.title}」这一关。请给我一组有趣的小测题，答完马上判分。`
-          : `请针对「${level.title}」给我出一组闯关小测，提交后当场判分并给出解析。`,
+        inputText: guidedPrimary
+          ? "我要闯当前这一关。请给我一组有趣的小测题，答完马上判分。"
+          : "请针对当前关卡给我出一组闯关小测，提交后当场判分并给出解析。",
         sessionId: `challenge-${level.code}`,
         executionMode: "SYNC",
         context: {
@@ -196,7 +172,7 @@ export function ChallengePage({
     } finally {
       setGenerating(false);
     }
-  }, [agentCode, primary, stage]);
+  }, [agentCode, guidedPrimary, stage]);
 
   // 从课堂/画像条带焦点码进来时，直接打开那一关（未解锁就先落到地图）。
   useEffect(() => {
@@ -503,36 +479,3 @@ function GamepadIcon({ size = 16 }) {
   return <Target size={size} />;
 }
 
-function buildWorlds(graph, stage, masteryByCode) {
-  const points = Array.isArray(graph?.points) ? graph.points : [];
-  if (!points.length) return [];
-  // 先限可玩目录，再做学段过滤；练过的点（含目录外起步学段的猫课点）永远保留。
-  const playable = points.filter((point) => PLAYABLE_CODES.has(point.code));
-  const keptCodes = new Set(filterPointsByStage(playable, stage).map((point) => point.code));
-  if (stage === "PRIMARY_LOWER") LOWER_PRIMARY_EXTRA.forEach((code) => keptCodes.add(code));
-  (masteryByCode || new Map()).forEach((_row, code) => keptCodes.add(code));
-  const kept = playable.filter((point) => keptCodes.has(point.code));
-  if (!kept.length) return [];
-  const byCategory = new Map();
-  kept.forEach((point) => {
-    const key = point.categoryCode || "other";
-    if (!byCategory.has(key)) {
-      byCategory.set(key, { id: key, title: point.categoryTitle || "综合挑战", points: [] });
-    }
-    byCategory.get(key).points.push(point);
-  });
-  return [...byCategory.values()]
-    .map((world) => ({
-      ...world,
-      minDifficulty: Math.min(...world.points.map((point) => point.difficulty || 3)),
-    }))
-    .sort((a, b) => a.minDifficulty - b.minDifficulty || a.title.localeCompare(b.title))
-    .slice(0, MAX_WORLDS)
-    .map((world) => ({
-      ...world,
-      levels: world.points
-        .slice()
-        .sort((a, b) => (a.difficulty || 3) - (b.difficulty || 3) || String(a.code).localeCompare(String(b.code)))
-        .slice(0, LEVELS_PER_WORLD),
-    }));
-}

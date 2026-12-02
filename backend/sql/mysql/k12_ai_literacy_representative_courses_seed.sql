@@ -5,7 +5,7 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET collation_connection = 'utf8mb4_unicode_ci';
 
 USE k12_auth;
-SET @teacher_username = CONVERT('fenghongtao_teacher' USING utf8mb4) COLLATE utf8mb4_unicode_ci;
+SET @teacher_username = CONVERT('teacher01' USING utf8mb4) COLLATE utf8mb4_unicode_ci;
 SET @teacher_id = (
   SELECT u.id FROM sys_user u
   JOIN sys_user_role ur ON ur.user_id = u.id
@@ -124,6 +124,21 @@ INSERT INTO learning_course_section (chapter_id,title,content,sort_order,deleted
 SELECT @junior_ch3,'3.2 从错误样本改进模型','<p>按错误类型分组，判断问题来自数据、标签、特征还是模型；修改后用同一评估规则再次验证。</p>',2,0
 WHERE @junior_ch3 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM learning_course_section WHERE chapter_id=@junior_ch3 AND sort_order=2 AND deleted=0);
 
+INSERT INTO learning_course_chapter (course_id,title,content,sort_order,deleted)
+SELECT @junior_course,'第四章 从图像分类到目标检测','学习目标：区分图像分类与目标检测；理解神经网络如何逐层提取特征，并用边界框描述物体位置。',4,0
+WHERE @junior_course IS NOT NULL AND NOT EXISTS (SELECT 1 FROM learning_course_chapter WHERE course_id=@junior_course AND sort_order=4 AND deleted=0);
+SET @junior_ch4=(SELECT id FROM learning_course_chapter WHERE course_id=@junior_course AND sort_order=4 AND deleted=0 ORDER BY id LIMIT 1);
+INSERT INTO learning_course_section (chapter_id,title,content,sort_order,deleted)
+SELECT @junior_ch4,'4.1 从整张图到物体位置','<p>图像分类回答“这是什么”，目标检测还要回答“它在哪里”。检测结果通常包含类别、置信度和边界框。</p>',1,0
+WHERE @junior_ch4 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM learning_course_section WHERE chapter_id=@junior_ch4 AND sort_order=1 AND deleted=0);
+SET @junior_s41=(SELECT id FROM learning_course_section WHERE chapter_id=@junior_ch4 AND sort_order=1 AND deleted=0 ORDER BY id LIMIT 1);
+INSERT INTO learning_course_section_activity (section_id,activity_type,reference_key,title,description,sort_order,required,deleted)
+SELECT @junior_s41,'TEACHING_TOPIC','object-detection','目标检测：找位置并画框','区分分类与检测，观察类别、置信度和边界框，并完成一次即时小测。',1,1,0
+WHERE @junior_s41 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM learning_course_section_activity WHERE section_id=@junior_s41 AND activity_type='TEACHING_TOPIC' AND reference_key='object-detection' AND deleted=0);
+INSERT INTO learning_course_section (chapter_id,title,content,sort_order,deleted)
+SELECT @junior_ch4,'4.2 神经网络怎样逐层提取特征','<p>神经网络由多层可学习参数组成，浅层常提取边缘和颜色，较深层组合成更复杂的形状。层数增加不等于效果必然更好。</p>',2,0
+WHERE @junior_ch4 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM learning_course_section WHERE chapter_id=@junior_ch4 AND sort_order=2 AND deleted=0);
+
 -- ---------------------------------------------------------------------------
 -- 高中：Embedding、RAG 与智能体
 -- ---------------------------------------------------------------------------
@@ -201,4 +216,4 @@ WHERE c.id IN (@lower_course,@junior_course,@senior_course)
 GROUP BY c.id,c.title,c.grade_level
 ORDER BY c.id;
 
-SELECT '需要人工操作：在管理端为三门课程的章节绑定相应知识点并执行一次发布校验；随后用三个学段账号经 Gateway 报名并打开每个活动。' AS next_step;
+SELECT '下一步：执行 004_seed_representative_course_covers.cypher 和 k12_ai_literacy_publish_representative_courses.sql，完成知识点绑定与发布。' AS next_step;

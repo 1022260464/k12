@@ -19,6 +19,9 @@ docker compose up -d
 # Build and start all application containers.
 docker compose --profile app up -d --build
 
+# Seed the fixed demo accounts and representative course data.
+./scripts/seed-demo.sh
+
 chmod +x scripts/*.sh
 ./scripts/verify.sh
 ```

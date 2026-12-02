@@ -1250,9 +1250,11 @@ def resolve_topic(question: str, context_topic: object) -> Topic | str | None:
         if "线性查找" in context_topic or "顺序查找" in context_topic:
             return "searching.linear_search"
         context_text = context_topic.casefold().replace(" ", "")
+        # 上下文传标准 code 时先精确命中，避免 data_literacy.* 被短别名 data 截走。
         for topic in TOPICS:
             if context_text == topic.code.casefold().replace(" ", ""):
                 return topic
+        for topic in TOPICS:
             if any(alias in context_text for alias in topic.aliases):
                 return topic
     return None

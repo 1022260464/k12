@@ -64,6 +64,8 @@ backend/sql/mysql/k12_business_init.sql
 ```text
 backend/sql/mysql/k12_business_agent_upgrade.sql
 backend/sql/mysql/k12_business_homework_workflow_upgrade.sql
+backend/sql/mysql/k12_business_learning_evidence.sql
+backend/sql/mysql/k12_business_diagnostic.sql
 ```
 
 该脚本会完成以下操作：

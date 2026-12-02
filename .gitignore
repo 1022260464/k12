@@ -31,6 +31,8 @@ pnpm-debug.log*
 # Environment files
 .env
 .env.*
+*.local.md
+*.local.env
 !.env.example
 !.env.template
 

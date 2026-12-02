@@ -7,6 +7,7 @@ import { SiteHeader } from "./components/SiteHeader.jsx";
 import { AiStudioPage } from "./pages/AiStudioPage.jsx";
 import { CodeLabPage } from "./pages/CodeLabPage.jsx";
 import { CatRecognitionLessonPage } from "./pages/CatRecognitionLessonPage.jsx";
+import { ChallengePage } from "./pages/ChallengePage.jsx";
 import { ChallengeParkPage } from "./pages/ChallengeParkPage.jsx";
 import { CourseDetailPage } from "./pages/CourseDetailPage.jsx";
 import { CoursesPage } from "./pages/CoursesPage.jsx";
@@ -55,9 +56,6 @@ const listPages = new Set([
   "coursewares",
   "diagnostic",
 ]);
-const routeAliases = {
-  "challenge-park": "challenge",
-};
 // 通用页：不属于某一体验的导航，但两种体验下都允许直达/刷新（否则带档案用户一刷新就被弹回首页）。
 const universalPages = new Set(["cat-lesson", "find-cat-lesson", "diagnostic"]);
 function pagesAllowedFor(experience) {
@@ -72,8 +70,7 @@ const VisualCodeLabPage = lazy(() => import("./pages/VisualCodeLabPage.jsx")
 function parseRoute() {
   const raw = window.location.hash.replace(/^#\/?/, "") || "home";
   const parts = raw.split("/").filter(Boolean);
-  const requestedRoot = parts[0] || "home";
-  const root = routeAliases[requestedRoot] || requestedRoot;
+  const root = parts[0] || "home";
 
   if (root === "courses" && parts[1]) {
     const chapterId = parts[2] === "chapters" && parts[3] ? parts[3] : null;
@@ -98,7 +95,7 @@ function parseRoute() {
     return { page: "home", nav: "home", courseId: null, chapterId: null, homeworkId: null, openProfile: true };
   }
   if (root === "challenge-park") {
-    return { page: "challenge", nav: "challenge", courseId: null, chapterId: null, homeworkId: null };
+    return { page: "challenge-park", nav: "challenge", courseId: null, chapterId: null, homeworkId: null };
   }
   if (listPages.has(root)) {
     // nav 即页面 id：学段闸门（pagesAllowedFor）负责把不允许的页面弹回首页
@@ -509,7 +506,16 @@ export function App() {
           requireLogin(() => navigate("ai-studio"));
         }} />,
       tasks: <TasksPage session={session} requireLogin={requireLogin} navigate={navigate} experience={experience} />,
-      challenge: <ChallengeParkPage session={session} navigate={navigate} experience={experience} schoolStage={learningProfile?.schoolStage} />,
+      challenge: (
+        <ChallengePage
+          session={session}
+          requireLogin={requireLogin}
+          navigate={navigate}
+          experience={experience}
+          schoolStage={learningProfile?.schoolStage}
+        />
+      ),
+      "challenge-park": <ChallengeParkPage session={session} navigate={navigate} experience={experience} />,
       "visual-code-lab": (
         <Suspense fallback={<div className="page page-loading">正在准备图形化实验...</div>}>
           <VisualCodeLabPage session={session} requireLogin={requireLogin} navigate={navigate} experience={experience} />

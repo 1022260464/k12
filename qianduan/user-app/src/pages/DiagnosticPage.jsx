@@ -336,7 +336,6 @@ function DiagnosticResult({ result, primary, localDemo, navigate, onRetry }) {
           <section className="diagnostic-recommend">
             <h3><Sparkles size={15} />推荐起点</h3>
             <p>{result.recommendedStart?.knowledgeCode || "完成更多练习后生成"}</p>
-            <button className="button primary" type="button" onClick={() => navigate("ai-studio")}>{primary ? "让小智带我学" : "去 AI 学习台开始"}</button>
             <button className="button primary" type="button" onClick={() => navigate("ai-studio")}>
               {primary ? "让小智带我学" : "去 AI 学习台开始"}<ArrowRight size={15} />
             </button>
@@ -344,7 +343,6 @@ function DiagnosticResult({ result, primary, localDemo, navigate, onRetry }) {
           </section>
         </aside>
       </div>
-      <button className="text-button diagnostic-redo" type="button" onClick={onRetry}><RotateCcw size={14} />重新诊断</button>
       <button className="text-button diagnostic-redo" type="button" onClick={onRetry}><RotateCcw size={14} />重新诊断（以最新一次为准）</button>
     </section>
   );

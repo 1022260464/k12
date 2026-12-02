@@ -123,7 +123,7 @@ Get-Content D:\CodeWorkPlace\k12\backend\sql\mysql\k12_business_init.sql -Raw -E
 2. `k12_business_homework_workflow_upgrade.sql`
 3. `k12_auth_permission_upgrade.sql`
 4. `k12_auth_learning_profile_upgrade.sql`
-5. 按需：`k12_business_learning_upgrade.sql`、`k12_business_teaching_resource*.sql`、`k12_business_ai_practice.sql`、`k12_business_ai_mastery_upgrade.sql`、`k12_agent_python_code_coach.sql`、`k12_business_code_execution_quota.sql` 等
+5. 按需：`k12_business_learning_upgrade.sql`、`k12_business_teaching_resource*.sql`、`k12_business_ai_practice.sql`、`k12_business_ai_mastery_upgrade.sql`、`k12_business_learning_evidence.sql`、`k12_business_diagnostic.sql`、`k12_agent_python_code_coach.sql`、`k12_business_code_execution_quota.sql` 等
 
 权限升级后请**重新登录**，使 JWT 带上新权限。
 

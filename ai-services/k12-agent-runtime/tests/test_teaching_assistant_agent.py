@@ -288,6 +288,24 @@ def test_explicit_question_takes_precedence_over_stale_context_topic() -> None:
     assert len(result.artifacts) == 2
 
 
+def test_challenge_context_keeps_exact_code_and_normalizes_profile_stage() -> None:
+    result = run_topic(
+        "请针对当前关卡给我出一组闯关小测，提交后当场判分并给出解析。",
+        {
+            "stage": "JUNIOR_HIGH",
+            "topicCode": "data_literacy.privacy_basics",
+            "preferDeterministic": True,
+            "requirePracticeArtifact": True,
+        },
+    )
+
+    assert result.metadata["topicCode"] == "data_literacy.privacy_basics"
+    assert result.metadata["stageCode"] == "middle_school"
+    quiz = next(item for item in result.artifacts if item.kind is AgentArtifactKind.GAME)
+    assert quiz.payload["knowledgeCode"] == "data_literacy.privacy_basics"
+    assert len(quiz.payload["questions"]) >= 2
+
+
 def test_new_unknown_definition_does_not_reuse_stale_context_topic() -> None:
     result = run_topic("量子纠缠是什么？", {"topic": "冒泡排序"})
 

@@ -10,6 +10,7 @@ import {
   FlaskConical,
   LoaderCircle,
   MessageCircle,
+  Play,
   Send,
   Sparkles,
   Target,

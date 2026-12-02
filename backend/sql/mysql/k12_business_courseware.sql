@@ -1,4 +1,6 @@
 -- AI 生成课件：教师/管理员在管理端生成草稿，审核后发布，学生端只读已发布课件。
+USE k12_business;
+
 CREATE TABLE IF NOT EXISTS agent_courseware (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     courseware_id VARCHAR(64) NOT NULL,

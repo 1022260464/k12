@@ -206,7 +206,7 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
-        for file in /cypher/001_constraints.cypher /cypher/002_seed_ai_literacy.cypher /cypher/003_seed_demo_teaching_loop.cypher; do
+        for file in /cypher/001_constraints.cypher /cypher/002_seed_ai_literacy.cypher /cypher/003_seed_demo_teaching_loop.cypher /cypher/004_seed_representative_course_covers.cypher; do
           echo "Applying $$file"
           cypher-shell -a neo4j://neo4j:7687 -u neo4j -p "$${NEO4J_PASSWORD}" -f "$$file"
         done

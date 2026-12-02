@@ -20,9 +20,9 @@ SET collation_connection = 'utf8mb4_unicode_ci';
 -- ========== 0) 确认教师 / 学生 ==========
 USE k12_auth;
 
--- 按本机账号改这两行（诊断可用旧脚本里的 SELECT）
-SET @teacher_username = CONVERT('fenghongtao_teacher' USING utf8mb4) COLLATE utf8mb4_unicode_ci;
-SET @student_username = CONVERT('fenghongtao' USING utf8mb4) COLLATE utf8mb4_unicode_ci;
+-- 与演示账号种子保持一致。
+SET @teacher_username = CONVERT('teacher01' USING utf8mb4) COLLATE utf8mb4_unicode_ci;
+SET @student_username = CONVERT('wskid01' USING utf8mb4) COLLATE utf8mb4_unicode_ci;
 
 SET @teacher_id = (
   SELECT u.id FROM sys_user u

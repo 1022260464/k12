@@ -168,6 +168,13 @@ CREATE TABLE IF NOT EXISTS agent_artifact (
   COMMENT = 'Agent generated artifacts';
 
 INSERT INTO agent_config (code, name, type, description, status)
+SELECT 'teaching-assistant', 'AI 通识教学助手', 'TEACHING',
+       '按学段讲解 AI 通识主题，并展示结构化步骤或固定答案的练习。', 'ENABLED'
+WHERE NOT EXISTS (
+    SELECT 1 FROM agent_config WHERE code = 'teaching-assistant'
+);
+
+INSERT INTO agent_config (code, name, type, description, status)
 SELECT 'lower-primary-tutor', '小学低年级 AI 小老师', 'TEACHING',
        '面向小学低年级的短句、绘本、图片任务与即时反馈教学智能体', 'ENABLED'
 WHERE NOT EXISTS (

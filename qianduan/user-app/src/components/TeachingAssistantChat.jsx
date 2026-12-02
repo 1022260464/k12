@@ -21,7 +21,7 @@ import { MarkdownContent } from "./MarkdownContent.jsx";
 import { TeachingSteps } from "./TeachingSteps.jsx";
 import { topicCodeForId } from "../data/teachingTopics.js";
 import { primaryEmojiFor, primaryPictureFor } from "../data/primaryChatPictures.js";
-import { PLAYABLE_CODES } from "../pages/ChallengePage.jsx";
+import { PLAYABLE_CODES } from "../utils/challengeWorlds.js";
 
 export { TEACHING_TOPICS, TOPIC_CATEGORIES, topicsByCategory } from "../data/teachingTopics.js";
 
