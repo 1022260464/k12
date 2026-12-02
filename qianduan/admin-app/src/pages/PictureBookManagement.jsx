@@ -30,6 +30,21 @@ const emptyBook = {
   challengeType: "AI_TOPIC", challengeReference: "", sortOrder: 0, pages: [emptyPage()],
 };
 
+const DEFAULT_BOOK_COVER = "/assets/experience/primary/student-reading.webp";
+const DEFAULT_PAGE_IMAGE = "/assets/experience/primary/mascot-wave.webp";
+
+function pageImage(page) {
+  return page?.imageUrl || page?.image || page?.imageFallbackUrl || DEFAULT_PAGE_IMAGE;
+}
+
+function bookCover(book) {
+  return book?.coverUrl || book?.coverFallbackUrl || pageImage(book?.pages?.[0]) || DEFAULT_BOOK_COVER;
+}
+
+function replaceBrokenImage(event, fallback) {
+  if (event.currentTarget.getAttribute("src") !== fallback) event.currentTarget.src = fallback;
+}
+
 function toForm(book) {
   if (!book) return structuredClone(emptyBook);
   return {
@@ -143,7 +158,7 @@ export function PictureBookManagement({ notify }) {
               : <div className="picture-book-admin-grid">{items.map((book) => {
                 const status = STATUS[book.status] || [book.status, "disabled"];
                 return <article className="picture-book-admin-card" key={book.id}>
-                  <img src={book.coverUrl} alt="" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
+                  <img src={bookCover(book)} alt="" onError={(event) => replaceBrokenImage(event, book.coverFallbackUrl || DEFAULT_BOOK_COVER)} />
                   <div className="picture-book-admin-card-body">
                     <div className="card-meta"><span className={`status ${status[1]}`}>{status[0]}</span><small>v{book.contentVersion}</small></div>
                     <h3>{book.title}</h3><p>{book.summary}</p>
@@ -192,7 +207,7 @@ export function PictureBookManagement({ notify }) {
       </Modal>}
 
       {detail && <Modal title={detail.title} description={`${detail.pages?.length || 0} 页 · ${STATUS[detail.status]?.[0] || detail.status}`} width={760} onClose={() => setDetail(null)}>
-        <div className="picture-book-preview">{detail.pages?.map((page) => <article key={page.id || page.pageNo}><img src={page.imageUrl} alt={page.altText} /><div><small>第 {page.pageNo} 页</small><h3>{page.title}</h3><p>{page.narration}</p>{page.prompt && <blockquote>{page.prompt}</blockquote>}</div></article>)}</div>
+        <div className="picture-book-preview">{detail.pages?.map((page) => <article key={page.id || page.pageNo}><img src={pageImage(page)} alt={page.altText} onError={(event) => replaceBrokenImage(event, page.imageFallbackUrl || DEFAULT_PAGE_IMAGE)} /><div><small>第 {page.pageNo} 页</small><h3>{page.title}</h3><p>{page.narration}</p>{page.prompt && <blockquote>{page.prompt}</blockquote>}</div></article>)}</div>
       </Modal>}
 
       {review && <Modal title="教研审核" description={review.book.title} width={500} onClose={() => setReview(null)}>

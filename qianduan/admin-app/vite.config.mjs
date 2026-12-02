@@ -9,6 +9,10 @@ export default defineConfig({
         target: "http://localhost:8080",
         changeOrigin: true,
       },
+      "/assets/experience": {
+        target: "http://127.0.0.1:5173",
+        changeOrigin: true,
+      },
     },
   },
 });
