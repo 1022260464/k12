@@ -30,7 +30,7 @@ const navigation = [
   { id: "visual-programming", label: "图形化关卡", icon: Blocks, adminOnly: true },
   { id: "picture-books", label: "绘本审核", icon: BookOpenCheck, adminOnly: true },
   { id: "agents", label: "智能体管理", icon: Bot, adminOnly: true },
-  { id: "coursewares", label: "AI 课件", icon: Presentation, adminOnly: true },
+  { id: "coursewares", label: "AI 课件", icon: Presentation, permission: "agent:read" },
   { id: "homeworks", label: "作业管理", icon: ClipboardCheck, permission: "homework:read" },
   { id: "learning-evidence", label: "学习证据", icon: Activity, permission: "homework:grade" },
   { id: "audits", label: "安全审计", icon: ScrollText, adminOnly: true },

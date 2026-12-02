@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * AI 课件生成应用服务：管理端生成草稿 → 审核发布 → 学生端只读已发布。
+ * AI 课件生成应用服务：教师/管理员生成草稿 → 审核发布 → 学生端只读已发布。
  * 生成走 Python Runtime 的大模型；本服务负责鉴权、持久化与发布状态。
  */
 @Service
@@ -44,7 +44,8 @@ public class CoursewareService {
         this.coursewareMapper = coursewareMapper;
     }
 
-    @PreAuthorize("hasAuthority('" + K12Authorities.ROLE_ADMIN + "')")
+    @PreAuthorize("hasAuthority('" + K12Authorities.ROLE_ADMIN + "') or hasAuthority('"
+            + K12Authorities.AGENT_INVOKE + "')")
     public AgentCourseware generate(String rawTopic, String stage, Integer slideCount, String topicCode) {
         String topic = normalize(rawTopic);
         String normalizedStage = StringUtils.hasText(stage) ? stage : "lower_primary";
@@ -78,7 +79,8 @@ public class CoursewareService {
         return entity;
     }
 
-    @PreAuthorize("hasAuthority('" + K12Authorities.ROLE_ADMIN + "')")
+    @PreAuthorize("hasAuthority('" + K12Authorities.ROLE_ADMIN + "') or hasAuthority('"
+            + K12Authorities.COURSE_UPDATE + "')")
     public AgentCourseware publish(String coursewareId, boolean publish) {
         AgentCourseware entity = requireByCoursewareId(coursewareId);
         if (publish) {
@@ -92,7 +94,8 @@ public class CoursewareService {
         return entity;
     }
 
-    @PreAuthorize("hasAuthority('" + K12Authorities.ROLE_ADMIN + "')")
+    @PreAuthorize("hasAuthority('" + K12Authorities.ROLE_ADMIN + "') or hasAuthority('"
+            + K12Authorities.AGENT_READ + "')")
     public List<AgentCourseware> listAll() {
         return coursewareMapper.selectList(new LambdaQueryWrapper<AgentCourseware>()
                 .orderByDesc(AgentCourseware::getId)
