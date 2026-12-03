@@ -1,4 +1,4 @@
-import { CheckCircle2, LoaderCircle, Presentation, RefreshCw, Sparkles, X } from "lucide-react";
+import { CheckCircle2, EyeOff, LoaderCircle, Presentation, RefreshCw, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { coursewareApi } from "../api/client.js";
 import { CoursewarePreview } from "../components/CoursewarePreview.jsx";
@@ -157,7 +157,9 @@ export function CoursewareManagement({ notify }) {
                             <Presentation size={14} />预览
                           </button>
                           {item.status === "PUBLISHED"
-                            ? <button className="danger" type="button" onClick={() => togglePublish(item)}>下架</button>
+                            ? <button className="button danger-solid" type="button" onClick={() => togglePublish(item)}>
+                              <EyeOff size={14} />下架
+                            </button>
                             : <button className="button primary" type="button" onClick={() => togglePublish(item)}>
                               <CheckCircle2 size={14} />发布
                             </button>}
@@ -177,11 +179,11 @@ export function CoursewareManagement({ notify }) {
               <h2><Presentation size={18} /> {preview.title}</h2>
               <div className="courseware-preview-actions">
                 <button
-                  className={preview.status === "PUBLISHED" ? "button danger" : "button primary"}
+                  className={preview.status === "PUBLISHED" ? "button danger-solid" : "button primary"}
                   type="button"
                   onClick={() => togglePublish(preview)}
                 >
-                  {preview.status === "PUBLISHED" ? "下架" : "发布到学生端"}
+                  {preview.status === "PUBLISHED" ? <><EyeOff size={14} />下架</> : "发布到学生端"}
                 </button>
                 <button className="icon-button" type="button" title="关闭" onClick={() => setPreview(null)}><X size={19} /></button>
               </div>

@@ -400,7 +400,7 @@ export function CodeLabPage({ session, requireLogin, experience = EXPERIENCE.TEE
   function togglePracticeMode() {
     const next = !practiceMode;
     const variant = activeVariant(exampleId, next);
-    if (!variant.isSkeleton) return;
+    if (next && !variant.isSkeleton) return;
     const current = activeVariant();
     if (code !== current.text && !window.confirm("当前代码将被替换，确定切换吗？")) return;
     setPracticeMode(next);

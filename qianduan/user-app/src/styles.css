@@ -800,7 +800,7 @@ main { min-height: 100vh; overflow-x: hidden; }
   object-position:center bottom;
   transform:translateY(10px);
 }
-.ai-studio-layout { display:grid; grid-template-columns:260px 6px minmax(0,1fr); gap:0 10px; align-items:start; }
+.ai-studio-layout { display:grid; grid-template-columns:var(--studio-rail,260px) 6px minmax(0,1fr) 6px var(--studio-panel,300px); gap:0 10px; align-items:start; }
 .ai-topic-rail { position:sticky; top:84px; align-self:start; display:grid; gap:10px; max-height:calc(100vh - 120px); overflow:auto; padding:14px; border:1px solid #dce3ea; border-radius:16px; background:#fff; }
 .ai-topic-rail-head { display:flex; align-items:center; gap:8px; color:var(--blue-dark); }
 .ai-topic-rail-head strong { font-size:13px; }
